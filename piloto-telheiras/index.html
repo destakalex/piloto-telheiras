@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piloto Telheiras — marcação por regras, sem IA/API</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eef5f1;color:#17352a}
+.wrap{max-width:980px;margin:auto;padding:20px}.badge{background:#ffe9a8;padding:5px 11px;border-radius:99px;font-weight:700;font-size:12px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 2px 14px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:13px;font-weight:700}input,select,textarea{width:100%;padding:11px;border:1px solid #cfe0d7;border-radius:10px;margin-top:5px;font:inherit}
+button{background:#1faa59;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-weight:800;cursor:pointer;margin-top:12px}
+button.alt{background:#17352a}.ok{background:#e7f7ec;border:1px solid #9fd8ae;border-radius:12px;padding:13px;margin-top:14px}
+.no{background:#fff3f3;border:1px solid #f3c2c2;border-radius:12px;padding:13px;margin-top:14px}
+.small{font-size:13px;color:#5a7267}.slot{display:inline-block;background:#eef5f1;border:1px solid #cfe0d7;border-radius:99px;padding:6px 12px;margin:4px;cursor:pointer;font-weight:700}
+</style></head><body><div class="wrap">
+<span class="badge">PILOTO TESTE · sem IA · sem API WhatsApp · nada é enviado à clínica</span>
+<h1>Clínica Veterinária de Telheiras — marcação por regras</h1>
+<p>Escolha serviço, dia e hora. A página verifica as regras de horário e os lugares ocupados de demonstração, sugere alternativa se estiver ocupado e prepara a confirmação simulada + mensagem WhatsApp pronta a copiar.</p>
+
+<div class="card"><h2>1. Pedido do tutor</h2><div class="grid">
+<div><label>Tutor</label><input id="tutor" value="Maria Silva"></div>
+<div><label>Animal</label><input id="animal" value="Kiko (papagaio)"></div>
+<div><label>Serviço (do site da clínica)</label><select id="servico">
+<option>Consultas de Medicina Geral</option><option>Consultas de Animais Exóticos</option>
+<option>Vacina / desparasitação</option><option>Análises Clínicas</option>
+<option>Cirurgia (avaliação prévia)</option><option>Domicílios</option>
+<option>Estomatologia</option><option>Ecografia</option><option>Oftalmologia</option>
+<option>Consultas de Comportamento Animal</option><option>Radiologia Digital</option>
+<option>Tosquias</option><option>Tosquias de Animais Exóticos</option>
+<option>Consultas de Urgência — ligar 962 952 001</option>
+<option>Urgência de Animais Exóticos — ligar 962 952 001</option>
+</select></div>
+<div><label>Data</label><input id="data" type="date" value="2027-01-04"></div>
+<div><label>Hora preferida</label><input id="hora" type="time" value="10:30" step="1800"></div>
+</div>
+<button onclick="verificar()">Verificar horário</button>
+<div id="resultado"></div></div>
+
+<div class="card"><h2>2. Mensagem WhatsApp pronta (não enviada)</h2>
+<textarea id="msg" rows="7" readonly>Verifique primeiro um horário livre.</textarea>
+<button class="alt" onclick="copiar()">Copiar mensagem</button>
+<button onclick="whatsapp()">Enviar para WhatsApp de teste (secretária)</button>
+<p class="small">Teste: a mensagem abre no WhatsApp de teste do Alex (923 176 670), onde a secretária do piloto responde. No serviço real, abre no WhatsApp da clínica e a receção confirma.</p></div>
+
+<div class="card"><h2>Regras usadas neste piloto</h2>
+<ul>
+<li>Agenda demonstração: sábado, domingo e terça cheios. Dias normais só vagas 11:00–12:00 e 14:30–18:00.</li>
+<li>Consultas de 30 minutos, última marcação 30 min antes de fechar.</li>
+<li>Fora destas janelas, secretária propõe próxima vaga livre.</li>
+<li>Urgências por telefone 962 952 001 — nunca esperar pelo WhatsApp.</li>
+<li>Lembretes de vacina/desparasitação só com autorização do tutor; pode responder PARAR.</li>
+</ul>
+<p class="small"><b>Limite técnico:</b> esta página pública (GitHub Pages) não escreve diretamente no Google Calendar da clínica. Para gravar eventos reais é preciso um backend ou Google Apps Script ligado à agenda da clínica, com autorização dela. O evento de teste no calendário do Alex foi criado pelo conector, sem convidados.</p>
+<p class="small">Piloto preparado por Alex · 923 176 670 · Preparação 197€ + 50€/mês promocional até 3 de janeiro.</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ocupados={"2027-01-04":["10:30","11:30"],"2027-01-05":["15:00"]};
+function horario(dia){if(dia===0||dia===6||dia===2)return null;return[11*60,18*60];}
+function janela(min){return (min>=11*60&&min<=11*60+30)||(min>=14*60+30&&min<=17*60+30)}
+function fmt(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function verificar(){
+ if($('servico').value.includes('Urgência')){$('resultado').innerHTML='<div class="no">🚨 <b>Urgência:</b> ligue já <b>962 952 001</b> (24h, contacto prévio). Não espere por marcação nem WhatsApp.</div>';$('msg').value='Urgência — ligar 962 952 001.';return;}
+ const data=$('data').value,hora=$('hora').value;if(!data||!hora){$('resultado').innerHTML='<div class="no">Escolha data e hora.</div>';return}
+ const d=new Date(data+'T12:00:00'),hDia=horario(d.getDay());if(!hDia){$('resultado').innerHTML='<div class="no">⛔ Esse dia está <b>cheio</b> na agenda de demonstração. Escolha segunda, quarta, quinta ou sexta.</div>';$('msg').value='Dia cheio — escolha segunda, quarta, quinta ou sexta.';return}
+ const [abre,fecha]=hDia;const [h,mi]=hora.split(':').map(Number),min=h*60+mi;const ocup=(ocupados[data]||[]);
+ if(!janela(min)){$('resultado').innerHTML='<div class="no">⛔ Sem vaga nesse horário. Vagas 11:00–12:00 e 14:30–18:00. Primeira vaga: <span class="slot" onclick="usar(\''+fmt(abre)+'\')">'+fmt(abre)+'</span></div>';return;}
+ if(ocup.includes(hora)){let alt=[];for(let m=abre;m<=fecha-30&&alt.length<3;m+=30){if(janela(m)&&m!==min&&!ocup.includes(fmt(m)))alt.push(fmt(m))}$('resultado').innerHTML='<div class="no">⛔ <b>'+hora+' ocupado</b> (demonstração). Alternativas livres: '+alt.map(a=>'<span class="slot" onclick="usar(\''+a+'\')">'+a+'</span>').join('')+'</div>';$('msg').value='Horário ocupado — escolha uma alternativa livre.';return;}
+ const dataPt=d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('resultado').innerHTML='<div class="ok">✅ <b>Horário livre:</b> '+dataPt+' às '+hora+' (30 min).<br><b>Confirmação simulada:</b> Olá '+$('tutor').value.split(' ')[0]+', confirmamos '+dataPt+' às '+hora+' para '+$('animal').value+'. Lembrete na véspera: responda SIM ou ALTERAR.</div>';$('msg').value='📅 Pedido de marcação — Clínica Veterinária de Telheiras\nServiço: '+$('servico').value+'\nTutor: '+$('tutor').value+'\nAnimal: '+$('animal').value+'\nData/hora: '+dataPt+' às '+hora+'\nAutorizo lembretes de vacina/desparasitação.';
+}
+function usar(h){$('hora').value=h;verificar()}function copiar(){navigator.clipboard&&navigator.clipboard.writeText($('msg').value)}function whatsapp(){window.open('https://wa.me/351923176670?text='+encodeURIComponent($('msg').value),'_blank')}verificar();
+</script></body></html>
