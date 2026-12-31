@@ -37,7 +37,7 @@ label{font-size:13px;font-weight:800}
 </section>
 <aside>
 <div class="panel"><h2>Agenda demonstração</h2>
-<p><b>Sábado, domingo e terça:</b> cheios.</p>
+<p><b>Sábado, domingo, terça e feriados:</b> cheios/fechado.</p>
 <p><b>Segunda, quarta, quinta e sexta:</b> vagas 11:00–12:00 e 14:30–18:00.</p>
 <p class="small">Dados fictícios. Agenda real só depois de autorização expressa da clínica.</p>
 <label>Serviço</label><select id="servico">
@@ -55,14 +55,16 @@ label{font-size:13px;font-weight:800}
 <script>
 const $=id=>document.getElementById(id);
 let estado={passo:'inicio',tutor:'',animal:'',especie:'',motivo:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
-const ocupadosDemo={}; // chave data -> horas ocupadas por eventos simulados
+const ocupadosDemo={};
+const FERIADOS=new Set(['2027-01-01','2027-03-26','2027-04-25','2027-05-01','2027-06-03','2027-06-10','2027-08-15','2027-10-05','2027-11-01','2027-12-01','2027-12-08','2027-12-25']);
+try{estado.eventos=JSON.parse(localStorage.getItem('telheiras-eventos')||'[]')}catch(e){} // chave data -> horas ocupadas por eventos simulados
 function add(texto,quem='bot'){const d=document.createElement('div');d.className='msg '+quem;d.textContent=texto;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
 function bot(texto){const t=add('a escrever…','bot typing');setTimeout(()=>{t.className='msg bot';t.textContent=texto;$('chat').scrollTop=1e9},650)}
 function quick(t){$('texto').value=t;enviar()}
 function enviar(){const t=$('texto').value.trim();if(!t)return;$('texto').value='';add(t,'me');responder(t)}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function urgencia(t){return /(urgencia|sangramento|nao respira|convulsao|desmai|envenen|atropel)/.test(norm(t))}
-function diaCheio(data){const d=new Date(data+'T12:00:00').getDay();return d===0||d===6||d===2}
+function diaCheio(data){const d=new Date(data+'T12:00:00').getDay();return FERIADOS.has(data)||d===0||d===6||d===2}
 function janela(h){return (h>='11:00'&&h<='11:30')||(h>='14:30'&&h<='17:30')}
 function livre(data,hora){return data&&hora&&!diaCheio(data)&&janela(hora)&&!(ocupadosDemo[data]||[]).includes(hora)&&!estado.eventos.some(e=>e.data===data&&e.hora===hora&&e.estado==='confirmado')}
 function alternativas(data){let out=[];for(let h of ['11:00','11:30','14:30','15:00','15:30','16:00','16:30','17:00','17:30'])if(livre(data,h))out.push(h);return out.slice(0,3)}
@@ -87,7 +89,7 @@ function pedirConfirmacao(){
 function guardarEvento(){
  if(!estado.pendente)return;
  if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado. Vou propor alternativas.');propor();return}
- estado.eventos.push(estado.pendente);const ev=estado.pendente;estado.pendente=null;renderEventos();
+ estado.eventos.push(estado.pendente);try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}const ev=estado.pendente;estado.pendente=null;renderEventos();
  bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
 }
 function mostrarVagasChat(){
@@ -111,7 +113,7 @@ function responder(t){
  if(n==='confirmar'&&estado.pendente){guardarEvento();return}
  if((n==='cancelar'||n.includes('cancelar'))&&estado.eventos.length){
    const ev=estado.eventos[estado.eventos.length-1];
-   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';renderEventos();bot('Marcação simulada cancelada. SIMULAÇÃO — nada real foi alterado.');return}
+   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}renderEventos();bot('Marcação simulada cancelada. SIMULAÇÃO — nada real foi alterado.');return}
    estado.modo='confirmar-cancelar';bot('Quer cancelar a marcação de '+ev.animal+' '+dataPt(ev.data)+' às '+ev.hora+'? Responda CANCELAR para confirmar.');return;
  }
  if(n.includes('alterar')&&estado.eventos.length){bot('Posso alterar. Escolha nova data/hora no painel da agenda e carregue “Verificar vaga”. Só gravo depois da sua confirmação.');return}
