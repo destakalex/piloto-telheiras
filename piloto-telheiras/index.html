@@ -68,4 +68,5 @@ function verificar(){
  const dataPt=d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('resultado').innerHTML='<div class="ok">✅ <b>Horário livre:</b> '+dataPt+' às '+hora+' (30 min).<br><b>Confirmação simulada:</b> Olá '+$('tutor').value.split(' ')[0]+', confirmamos '+dataPt+' às '+hora+' para '+$('animal').value+'. Lembrete na véspera: responda SIM ou ALTERAR.</div>';$('msg').value='📅 Pedido de marcação — Clínica Veterinária de Telheiras\nServiço: '+$('servico').value+'\nTutor: '+$('tutor').value+'\nAnimal: '+$('animal').value+'\nData/hora: '+dataPt+' às '+hora+'\nAutorizo lembretes de vacina/desparasitação.';
 }
 function usar(h){$('hora').value=h;verificar()}function copiar(){navigator.clipboard&&navigator.clipboard.writeText($('msg').value)}function whatsapp(){window.open('https://wa.me/351923176670?text='+encodeURIComponent($('msg').value),'_blank')}verificar();
-</script></body></html>
+</script><p><a href="../simulador/" style="display:inline-block;background:#075e54;color:#fff;padding:13px 18px;border-radius:12px;font-weight:800;text-decoration:none">Abrir simulador WhatsApp da clínica</a></p>
+</body></html>

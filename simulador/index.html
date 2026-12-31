@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador WhatsApp — Clínica Veterinária de Telheiras</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#d9e8df;color:#17352a}
+.top{background:#075e54;color:#fff;padding:14px 18px}.top b{font-size:18px}.sim{background:#fff3cd;color:#664d03;padding:10px 18px;font-weight:800;text-align:center}
+.layout{display:grid;grid-template-columns:minmax(320px,520px) 1fr;gap:16px;max-width:1180px;margin:auto;padding:16px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.phone{background:#ece5dd;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #0003;display:flex;flex-direction:column;min-height:680px}
+.head{background:#075e54;color:#fff;padding:14px 16px}.head small{display:block;opacity:.85}
+#chat{flex:1;padding:16px;overflow:auto;background-image:radial-gradient(#00000010 1px,transparent 1px);background-size:18px 18px}
+.msg{max-width:84%;padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 2px #0002}
+.me{background:#dcf8c6;margin-left:auto}.bot{background:#fff}.sys{background:#fff3cd;margin:auto;text-align:center;font-size:13px;font-weight:700}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#f0f0f0}.quick button,.slot{border:1px solid #25d366;background:#fff;color:#075e54;border-radius:99px;padding:8px 12px;font-weight:700;cursor:pointer}
+.send{display:flex;gap:8px;padding:12px;background:#f0f0f0}.send input{flex:1;border:0;border-radius:99px;padding:13px 16px;font:inherit}
+.send button{background:#25d366;color:#fff;border:0;border-radius:99px;padding:0 20px;font-weight:900;cursor:pointer}
+.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0002;margin-bottom:16px}
+.panel h2{margin-top:0}.event{border:1px solid #cfe0d7;border-radius:12px;padding:12px;margin:10px 0;background:#f7fbf8}
+.small{font-size:13px;color:#5a7267}.typing{font-style:italic;color:#5a7267}
+select,input[type=date],input[type=time]{width:100%;padding:10px;border:1px solid #cfe0d7;border-radius:10px;margin:5px 0 10px;font:inherit}
+label{font-size:13px;font-weight:800}
+</style></head><body>
+<div class="top"><b>Clínica Veterinária de Telheiras</b><br>Simulador de marcações estilo WhatsApp</div>
+<div class="sim">SIMULAÇÃO — nenhuma mensagem real foi enviada.</div>
+<div class="layout">
+<section class="phone">
+<div class="head"><b>Receção da Clínica</b><small>online · demonstração</small></div>
+<div id="chat"></div>
+<div class="quick">
+<button onclick="quick('Olá, queria fazer uma marcação')">Nova marcação</button>
+<button onclick="quick('Quero alterar a minha marcação')">Alterar</button>
+<button onclick="quick('Quero cancelar a minha marcação')">Cancelar</button>
+<button onclick="quick('É uma urgência, o meu animal não respira')">Urgência</button>
+<button onclick="quick('Quais são os horários e serviços?')">Horários/serviços</button>
+</div>
+<div class="send"><input id="texto" placeholder="Escreva uma mensagem de teste…" onkeydown="if(event.key==='Enter')enviar()"><button onclick="enviar()">Enviar</button></div>
+</section>
+<aside>
+<div class="panel"><h2>Agenda demonstração</h2>
+<p><b>Sábado, domingo e terça:</b> cheios.</p>
+<p><b>Segunda, quarta, quinta e sexta:</b> vagas 11:00–12:00 e 14:30–18:00.</p>
+<p class="small">Dados fictícios. Agenda real só depois de autorização expressa da clínica.</p>
+<label>Serviço</label><select id="servico">
+<option>Consultas de Medicina Geral</option><option>Consultas de Animais Exóticos</option><option>Vacina / desparasitação</option>
+<option>Análises Clínicas</option><option>Cirurgia (avaliação prévia)</option><option>Domicílios</option><option>Estomatologia</option>
+<option>Ecografia</option><option>Oftalmologia</option><option>Consultas de Comportamento Animal</option><option>Radiologia Digital</option>
+<option>Tosquias</option><option>Tosquias de Animais Exóticos</option></select>
+<label>Data preferida</label><input id="data" type="date">
+<label>Hora preferida</label><input id="hora" type="time" step="1800" value="11:00">
+<button class="slot" onclick="propor()">Verificar vaga</button>
+<div id="vagas"></div></div>
+<div class="panel"><h2>Eventos simulados</h2><div id="eventos"><p class="small">Ainda nenhum evento criado.</p></div></div>
+<div class="panel"><h2>Modo produção</h2><p class="small">Desligado. WhatsApp real, agenda real e gravação de eventos só com autorização expressa da cliente.</p></div>
+</aside></div>
+<script>
+const $=id=>document.getElementById(id);
+let estado={passo:'inicio',tutor:'',animal:'',especie:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
+const ocupadosDemo={}; // chave data -> horas ocupadas por eventos simulados
+function add(texto,quem='bot'){const d=document.createElement('div');d.className='msg '+quem;d.textContent=texto;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+function bot(texto){const t=add('a escrever…','bot typing');setTimeout(()=>{t.className='msg bot';t.textContent=texto;$('chat').scrollTop=1e9},650)}
+function quick(t){$('texto').value=t;enviar()}
+function enviar(){const t=$('texto').value.trim();if(!t)return;$('texto').value='';add(t,'me');responder(t)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function urgencia(t){return /(urgencia|sangramento|nao respira|convulsao|desmai|envenen|atropel)/.test(norm(t))}
+function diaCheio(data){const d=new Date(data+'T12:00:00').getDay();return d===0||d===6||d===2}
+function janela(h){return (h>='11:00'&&h<='11:30')||(h>='14:30'&&h<='17:30')}
+function livre(data,hora){return data&&hora&&!diaCheio(data)&&janela(hora)&&!(ocupadosDemo[data]||[]).includes(hora)&&!estado.eventos.some(e=>e.data===data&&e.hora===hora&&e.estado==='confirmado')}
+function alternativas(data){let out=[];for(let h of ['11:00','11:30','14:30','15:00','15:30','16:00','16:30','17:00','17:30'])if(livre(data,h))out.push(h);return out.slice(0,3)}
+function dataPt(data){return new Date(data+'T12:00:00').toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})}
+function propor(){
+ estado.servico=$('servico').value;estado.data=$('data').value;estado.hora=$('hora').value;
+ if(!estado.data){$('vagas').innerHTML='<p>Escolha uma data.</p>';return}
+ if(diaCheio(estado.data)){$('vagas').innerHTML='<p><b>Dia cheio.</b> Escolha segunda, quarta, quinta ou sexta.</p>';bot('Esse dia está cheio na agenda de demonstração. Pode escolher segunda, quarta, quinta ou sexta?');return}
+ if(!livre(estado.data,estado.hora)){const alt=alternativas(estado.data);
+  $('vagas').innerHTML='<p><b>Sem vaga às '+estado.hora+'.</b> Alternativas: '+alt.map(h=>'<button class="slot" onclick="usarHora(\''+h+'\')">'+h+'</button>').join(' ')+'</p>';
+  bot('Às '+estado.hora+' não tenho vaga. Tenho '+alt.join(', ')+'. Qual prefere?');return}
+ $('vagas').innerHTML='<p><b>Vaga livre:</b> '+dataPt(estado.data)+' às '+estado.hora+'.</p>';
+ pedirConfirmacao();
+}
+function usarHora(h){$('hora').value=h;estado.hora=h;propor()}
+function pedirConfirmacao(){
+ if(!estado.tutor){estado.passo='tutor';bot('Tenho vaga '+dataPt(estado.data)+' às '+estado.hora+'. Qual é o seu nome?');return}
+ if(!estado.animal){estado.passo='animal';bot('Qual é o nome e a espécie do animal?');return}
+ estado.pendente={tutor:estado.tutor,animal:estado.animal,servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
+ bot('Confirmo a marcação simulada?\n'+estado.pendente.servico+'\n'+estado.pendente.animal+' · '+dataPt(estado.data)+' às '+estado.hora+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
+}
+function guardarEvento(){
+ if(!estado.pendente)return;
+ if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado. Vou propor alternativas.');propor();return}
+ estado.eventos.push(estado.pendente);const ev=estado.pendente;estado.pendente=null;renderEventos();
+ bot('✅ Marcação simulada confirmada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
+}
+function renderEventos(){
+ $('eventos').innerHTML=estado.eventos.length?estado.eventos.map((e,i)=>'<div class="event"><b>'+e.animal+'</b> · '+e.servico+'<br>'+dataPt(e.data)+' às '+e.hora+'<br>Estado: '+e.estado+'</div>').join(''):'<p class="small">Ainda nenhum evento criado.</p>';
+}
+function responder(t){
+ const n=norm(t);
+ if(urgencia(t)){bot('🚨 Isto pode ser urgência. Ligue já para a clínica: 962 952 001 (24h, contacto prévio). Não espere pelo simulador nem por WhatsApp.');return}
+ if(n==='confirmar'&&estado.pendente){guardarEvento();return}
+ if((n==='cancelar'||n.includes('cancelar'))&&estado.eventos.length){
+   const ev=estado.eventos[estado.eventos.length-1];
+   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';renderEventos();bot('Marcação simulada cancelada. SIMULAÇÃO — nada real foi alterado.');return}
+   estado.modo='confirmar-cancelar';bot('Quer cancelar a marcação de '+ev.animal+' '+dataPt(ev.data)+' às '+ev.hora+'? Responda CANCELAR para confirmar.');return;
+ }
+ if(n.includes('alterar')&&estado.eventos.length){bot('Posso alterar. Escolha nova data/hora no painel da agenda e carregue “Verificar vaga”. Só gravo depois da sua confirmação.');return}
+ if(n.includes('horario')||n.includes('servico')||n.includes('preco')){bot('Na demonstração: sábado, domingo e terça cheios; dias normais vagas 11:00–12:00 e 14:30–18:00. Serviços: medicina geral, animais exóticos, vacinas, análises, cirurgia, domicílios, estomatologia, ecografia, oftalmologia, comportamento, radiologia e tosquias.');return}
+ if(estado.passo==='tutor'){estado.tutor=t;estado.passo='animal';bot('Obrigada, '+t.split(' ')[0]+'. Qual é o nome e a espécie do animal?');return}
+ if(estado.passo==='animal'){estado.animal=t;estado.passo='';pedirConfirmacao();return}
+ if(n.includes('marcacao')||n.includes('marcar')||n.includes('consulta')){
+   estado.passo='animal-info';bot('Claro. Qual é o animal e o que se passa com ele?');return;
+ }
+ if(estado.passo==='animal-info'){estado.animal=t;estado.passo='';bot('Obrigada. Escolha serviço, data e hora no painel da agenda, ou diga-me um dia e hora preferidos.');return}
+ bot('Olá, em que posso ajudar? Pode pedir uma marcação, alteração, cancelamento ou perguntar horários/serviços.');
+}
+// data inicial: próxima segunda
+(function(){let d=new Date();do{d.setDate(d.getDate()+1)}while([0,6,2].includes(d.getDay()));$('data').value=d.toISOString().slice(0,10)})();
+add('SIMULAÇÃO — nenhuma mensagem real foi enviada.','sys');
+bot('Olá, sou a receção da Clínica Veterinária de Telheiras. Em que posso ajudar?');
+</script></body></html>
