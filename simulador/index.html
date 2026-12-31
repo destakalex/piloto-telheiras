@@ -82,7 +82,7 @@ function pedirConfirmacao(){
  if(!estado.tutor){estado.passo='tutor';bot('Boa notícia, tenho vaga '+dataPt(estado.data)+' às '+estado.hora+'. Para eu deixar tudo certinho, qual é o seu nome, por favor?');return}
  if(!estado.animal){estado.passo='animal';bot('E qual é o nome e a espécie do seu animal?');return}
  estado.pendente={tutor:estado.tutor,animal:estado.animal,motivo:estado.motivo||'Não indicado',servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
- bot('Posso confirmar assim, está tudo certinho?\n'+estado.pendente.servico+'\n'+estado.pendente.animal+' · '+dataPt(estado.data)+' às '+estado.hora+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
+ bot(estado.tutor.split(' ')[0]+', posso confirmar assim, está tudo certinho?\n'+estado.pendente.servico+' para '+estado.pendente.animal+'\n'+dataPt(estado.data)+' às '+estado.hora+'\nMotivo: '+estado.pendente.motivo+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
 }
 function guardarEvento(){
  if(!estado.pendente)return;
@@ -95,7 +95,9 @@ function renderEventos(){
 }
 function responder(t){
  const n=norm(t);
- if(urgencia(t)){bot('🚨 Isto pode ser urgência. Ligue já para a clínica: 962 952 001 (24h, contacto prévio). Não espere pelo simulador nem por WhatsApp.');return}
+ if(/(nao respira|sangramento|convulsao|desmai|envenen|atropel)/.test(n)){bot('🚨 '+(estado.tutor?estado.tutor.split(' ')[0]+', ':'')+'isto pode ser emergência. Ligue já para a clínica: 962 952 001 (24h, contacto prévio). Não espere pelo simulador nem por WhatsApp.');return}
+ if(n.includes('urgente')||n.includes('urgencia')){estado.passo='relato-urgente';bot('Compreendo a sua preocupação'+(estado.tutor?', '+estado.tutor.split(' ')[0]:'')+'. Deixe-me, por favor, uma mensagem com o relato do que se passa com '+(estado.animal||'o seu animal')+'. Eu encaminho já para a equipa e volto com resposta a tentar uma vaga de urgência.');return}
+ if(estado.passo==='relato-urgente'){estado.motivo=t;estado.passo='';bot('Obrigada pelo relato. Já está a ser encaminhado para a equipa. Volto já com resposta a tentar uma agenda de urgência para '+(estado.animal||'o seu animal')+'. Se piorar, ligue 962 952 001.');return}
  if(n==='confirmar'&&estado.pendente){guardarEvento();return}
  if((n==='cancelar'||n.includes('cancelar'))&&estado.eventos.length){
    const ev=estado.eventos[estado.eventos.length-1];
@@ -107,9 +109,12 @@ function responder(t){
  if(estado.passo==='tutor'){estado.tutor=t;estado.passo='animal';bot('Obrigada, '+t.split(' ')[0]+'. E qual é o nome e a espécie do seu animal?');return}
  if(estado.passo==='animal'){estado.animal=t;estado.passo='';pedirConfirmacao();return}
  if(n.includes('marcacao')||n.includes('marcar')||n.includes('consulta')){
-   estado.passo='animal-info';bot('Claro, com todo o gosto. Diga-me, por favor: qual é o nome do seu animal e o que se passa com ele?');return;
+   estado.passo='nome-tutor';bot('Claro, com todo o gosto. Para eu tratar de si como deve ser, qual é o seu nome, por favor?');return;
  }
- if(estado.passo==='animal-info'){estado.motivo=t;estado.animal=t.split(/[ ,-]/)[0];estado.passo='';bot('Obrigada por me explicar. Vamos tratar disso com calma. Escolha o serviço, a data e a hora no painel, ou diga-me o dia e a hora que prefere.');return}
+ if(estado.passo==='nome-tutor'){estado.tutor=t;estado.passo='nome-animal';bot('Obrigada, '+t.split(' ')[0]+'. E qual é o nome do seu animal?');return}
+ if(estado.passo==='nome-animal'){estado.animal=t;estado.passo='queixa';bot('Obrigada, '+estado.tutor.split(' ')[0]+'. O que se passa com '+estado.animal+'? Conte-me a queixa, por favor.');return}
+ if(estado.passo==='queixa'){estado.motivo=t;estado.passo='quer-agendar';bot('Obrigada por me explicar, '+estado.tutor.split(' ')[0]+'. Quer que eu agende uma consulta para '+estado.animal+'?');return}
+ if(estado.passo==='quer-agendar'){if(n.startsWith('s')||n.includes('quero')||n.includes('agende')){estado.passo='';bot('Perfeito, '+estado.tutor.split(' ')[0]+'. Vou verificar a agenda disponível para '+estado.animal+'. Escolha serviço, data e hora no painel e eu confirmo consigo antes de gravar.');}else{estado.passo='';bot('Está bem, '+estado.tutor.split(' ')[0]+'. Fica registado o relato de '+estado.animal+'. Se mudar de ideias, eu agendo consigo.');}return}
  bot('Olá, seja bem-vindo. Posso ajudar com marcação, alteração, cancelamento ou informações de horários e serviços. O que precisa?');
 }
 // data inicial: próxima segunda
