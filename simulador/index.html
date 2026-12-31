@@ -70,25 +70,25 @@ function dataPt(data){return new Date(data+'T12:00:00').toLocaleDateString('pt-P
 function propor(){
  estado.servico=$('servico').value;estado.data=$('data').value;estado.hora=$('hora').value;
  if(!estado.data){$('vagas').innerHTML='<p>Escolha uma data.</p>';return}
- if(diaCheio(estado.data)){$('vagas').innerHTML='<p><b>Dia cheio.</b> Escolha segunda, quarta, quinta ou sexta.</p>';bot('Esse dia está cheio na agenda de demonstração. Pode escolher segunda, quarta, quinta ou sexta?');return}
+ if(diaCheio(estado.data)){$('vagas').innerHTML='<p><b>Dia cheio.</b> Escolha segunda, quarta, quinta ou sexta.</p>';bot('Nesse dia já estamos completos, peço desculpa. Consegue segunda, quarta, quinta ou sexta? Eu vejo já a melhor vaga para si.');return}
  if(!livre(estado.data,estado.hora)){const alt=alternativas(estado.data);
   $('vagas').innerHTML='<p><b>Sem vaga às '+estado.hora+'.</b> Alternativas: '+alt.map(h=>'<button class="slot" onclick="usarHora(\''+h+'\')">'+h+'</button>').join(' ')+'</p>';
-  bot('Às '+estado.hora+' não tenho vaga. Tenho '+alt.join(', ')+'. Qual prefere?');return}
+  bot('Às '+estado.hora+' já não tenho vaga, peço desculpa. Mas tenho '+alt.join(', ')+'. Qual destes horários lhe dá mais jeito?');return}
  $('vagas').innerHTML='<p><b>Vaga livre:</b> '+dataPt(estado.data)+' às '+estado.hora+'.</p>';
  pedirConfirmacao();
 }
 function usarHora(h){$('hora').value=h;estado.hora=h;propor()}
 function pedirConfirmacao(){
- if(!estado.tutor){estado.passo='tutor';bot('Tenho vaga '+dataPt(estado.data)+' às '+estado.hora+'. Qual é o seu nome?');return}
- if(!estado.animal){estado.passo='animal';bot('Qual é o nome e a espécie do animal?');return}
+ if(!estado.tutor){estado.passo='tutor';bot('Boa notícia, tenho vaga '+dataPt(estado.data)+' às '+estado.hora+'. Para eu deixar tudo certinho, qual é o seu nome, por favor?');return}
+ if(!estado.animal){estado.passo='animal';bot('E qual é o nome e a espécie do seu animal?');return}
  estado.pendente={tutor:estado.tutor,animal:estado.animal,motivo:estado.motivo||'Não indicado',servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
- bot('Confirmo a marcação simulada?\n'+estado.pendente.servico+'\n'+estado.pendente.animal+' · '+dataPt(estado.data)+' às '+estado.hora+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
+ bot('Posso confirmar assim, está tudo certinho?\n'+estado.pendente.servico+'\n'+estado.pendente.animal+' · '+dataPt(estado.data)+' às '+estado.hora+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
 }
 function guardarEvento(){
  if(!estado.pendente)return;
  if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado. Vou propor alternativas.');propor();return}
  estado.eventos.push(estado.pendente);const ev=estado.pendente;estado.pendente=null;renderEventos();
- bot('✅ Marcação simulada confirmada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
+ bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
 }
 function renderEventos(){
  $('eventos').innerHTML=estado.eventos.length?estado.eventos.map((e,i)=>'<div class="event"><b>'+e.animal+'</b> · '+e.servico+'<br>'+dataPt(e.data)+' às '+e.hora+'<br><b>Motivo cliente:</b> '+(e.motivo||'Não indicado')+'<br>Estado: '+e.estado+'</div>').join(''):'<p class="small">Ainda nenhum evento criado.</p>';
@@ -104,16 +104,16 @@ function responder(t){
  }
  if(n.includes('alterar')&&estado.eventos.length){bot('Posso alterar. Escolha nova data/hora no painel da agenda e carregue “Verificar vaga”. Só gravo depois da sua confirmação.');return}
  if(n.includes('horario')||n.includes('servico')||n.includes('preco')){bot('Na demonstração: sábado, domingo e terça cheios; dias normais vagas 11:00–12:00 e 14:30–18:00. Serviços: medicina geral, animais exóticos, vacinas, análises, cirurgia, domicílios, estomatologia, ecografia, oftalmologia, comportamento, radiologia e tosquias.');return}
- if(estado.passo==='tutor'){estado.tutor=t;estado.passo='animal';bot('Obrigada, '+t.split(' ')[0]+'. Qual é o nome e a espécie do animal?');return}
+ if(estado.passo==='tutor'){estado.tutor=t;estado.passo='animal';bot('Obrigada, '+t.split(' ')[0]+'. E qual é o nome e a espécie do seu animal?');return}
  if(estado.passo==='animal'){estado.animal=t;estado.passo='';pedirConfirmacao();return}
  if(n.includes('marcacao')||n.includes('marcar')||n.includes('consulta')){
-   estado.passo='animal-info';bot('Claro. Qual é o animal e o que se passa com ele?');return;
+   estado.passo='animal-info';bot('Claro, com todo o gosto. Diga-me, por favor: qual é o nome do seu animal e o que se passa com ele?');return;
  }
- if(estado.passo==='animal-info'){estado.motivo=t;estado.animal=t.split(/[ ,-]/)[0];estado.passo='';bot('Obrigada. Escolha serviço, data e hora no painel da agenda, ou diga-me um dia e hora preferidos.');return}
- bot('Olá, em que posso ajudar? Pode pedir uma marcação, alteração, cancelamento ou perguntar horários/serviços.');
+ if(estado.passo==='animal-info'){estado.motivo=t;estado.animal=t.split(/[ ,-]/)[0];estado.passo='';bot('Obrigada por me explicar. Vamos tratar disso com calma. Escolha o serviço, a data e a hora no painel, ou diga-me o dia e a hora que prefere.');return}
+ bot('Olá, seja bem-vindo. Posso ajudar com marcação, alteração, cancelamento ou informações de horários e serviços. O que precisa?');
 }
 // data inicial: próxima segunda
 (function(){let d=new Date();do{d.setDate(d.getDate()+1)}while([0,6,2].includes(d.getDay()));$('data').value=d.toISOString().slice(0,10)})();
 add('SIMULAÇÃO — nenhuma mensagem real foi enviada.','sys');
-bot('Olá, sou a receção da Clínica Veterinária de Telheiras. Em que posso ajudar?');
+bot('Olá, seja muito bem-vindo à Clínica Veterinária de Telheiras. Eu sou da receção e estou aqui para ajudar. Em que posso ajudar?');
 </script></body></html>
