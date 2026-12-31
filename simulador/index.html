@@ -49,12 +49,12 @@ label{font-size:13px;font-weight:800}
 <label>Hora preferida</label><input id="hora" type="time" step="1800" value="11:00">
 <button class="slot" onclick="propor()">Verificar vaga</button>
 <div id="vagas"></div></div>
-<div class="panel"><h2>Eventos simulados</h2><div id="eventos"><p class="small">Ainda nenhum evento criado.</p></div></div>
+<div class="panel"><h2>Agenda do dono da clínica</h2><p class="small">O dono vê marcação, animal, serviço e motivo dado pelo cliente.</p><div id="eventos"><p class="small">Ainda nenhum evento criado.</p></div></div>
 <div class="panel"><h2>Modo produção</h2><p class="small">Desligado. WhatsApp real, agenda real e gravação de eventos só com autorização expressa da cliente.</p></div>
 </aside></div>
 <script>
 const $=id=>document.getElementById(id);
-let estado={passo:'inicio',tutor:'',animal:'',especie:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
+let estado={passo:'inicio',tutor:'',animal:'',especie:'',motivo:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
 const ocupadosDemo={}; // chave data -> horas ocupadas por eventos simulados
 function add(texto,quem='bot'){const d=document.createElement('div');d.className='msg '+quem;d.textContent=texto;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
 function bot(texto){const t=add('a escrever…','bot typing');setTimeout(()=>{t.className='msg bot';t.textContent=texto;$('chat').scrollTop=1e9},650)}
@@ -81,7 +81,7 @@ function usarHora(h){$('hora').value=h;estado.hora=h;propor()}
 function pedirConfirmacao(){
  if(!estado.tutor){estado.passo='tutor';bot('Tenho vaga '+dataPt(estado.data)+' às '+estado.hora+'. Qual é o seu nome?');return}
  if(!estado.animal){estado.passo='animal';bot('Qual é o nome e a espécie do animal?');return}
- estado.pendente={tutor:estado.tutor,animal:estado.animal,servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
+ estado.pendente={tutor:estado.tutor,animal:estado.animal,motivo:estado.motivo||'Não indicado',servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
  bot('Confirmo a marcação simulada?\n'+estado.pendente.servico+'\n'+estado.pendente.animal+' · '+dataPt(estado.data)+' às '+estado.hora+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
 }
 function guardarEvento(){
@@ -91,7 +91,7 @@ function guardarEvento(){
  bot('✅ Marcação simulada confirmada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
 }
 function renderEventos(){
- $('eventos').innerHTML=estado.eventos.length?estado.eventos.map((e,i)=>'<div class="event"><b>'+e.animal+'</b> · '+e.servico+'<br>'+dataPt(e.data)+' às '+e.hora+'<br>Estado: '+e.estado+'</div>').join(''):'<p class="small">Ainda nenhum evento criado.</p>';
+ $('eventos').innerHTML=estado.eventos.length?estado.eventos.map((e,i)=>'<div class="event"><b>'+e.animal+'</b> · '+e.servico+'<br>'+dataPt(e.data)+' às '+e.hora+'<br><b>Motivo cliente:</b> '+(e.motivo||'Não indicado')+'<br>Estado: '+e.estado+'</div>').join(''):'<p class="small">Ainda nenhum evento criado.</p>';
 }
 function responder(t){
  const n=norm(t);
@@ -109,7 +109,7 @@ function responder(t){
  if(n.includes('marcacao')||n.includes('marcar')||n.includes('consulta')){
    estado.passo='animal-info';bot('Claro. Qual é o animal e o que se passa com ele?');return;
  }
- if(estado.passo==='animal-info'){estado.animal=t;estado.passo='';bot('Obrigada. Escolha serviço, data e hora no painel da agenda, ou diga-me um dia e hora preferidos.');return}
+ if(estado.passo==='animal-info'){estado.motivo=t;estado.animal=t.split(/[ ,-]/)[0];estado.passo='';bot('Obrigada. Escolha serviço, data e hora no painel da agenda, ou diga-me um dia e hora preferidos.');return}
  bot('Olá, em que posso ajudar? Pode pedir uma marcação, alteração, cancelamento ou perguntar horários/serviços.');
 }
 // data inicial: próxima segunda
