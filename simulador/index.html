@@ -12,8 +12,8 @@
 .msg{max-width:84%;padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 2px #0002}
 .me{background:#dcf8c6;margin-left:auto}.bot{background:#fff}.sys{background:#fff3cd;margin:auto;text-align:center;font-size:13px;font-weight:700}
 .quick{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#f0f0f0}.quick button,.slot{border:1px solid #25d366;background:#fff;color:#075e54;border-radius:99px;padding:8px 12px;font-weight:700;cursor:pointer}
-.send{display:flex;gap:8px;padding:12px;background:#f0f0f0;border-top:2px solid #25d366;position:sticky;bottom:0;z-index:5}.send input{flex:1;border:0;border-radius:99px;padding:13px 16px;font:inherit}
-.send button{background:#25d366;color:#fff;border:0;border-radius:99px;padding:0 20px;font-weight:900;cursor:pointer}
+.send{display:flex;gap:8px;padding:12px;background:#f0f0f0;border-top:2px solid #25d366;position:sticky;bottom:0;z-index:5}.send input{flex:1;min-width:0;border:0;border-radius:99px;padding:13px 16px;font:inherit}
+.send button{background:#25d366;color:#fff;border:0;border-radius:99px;padding:0 14px;white-space:nowrap;font-weight:900;cursor:pointer}
 .panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0002;margin-bottom:16px}
 .panel h2{margin-top:0}.event{border:1px solid #cfe0d7;border-radius:12px;padding:12px;margin:10px 0;background:#f7fbf8}
 .small{font-size:13px;color:#5a7267}.typing{font-style:italic;color:#5a7267}
@@ -90,6 +90,16 @@ function guardarEvento(){
  estado.eventos.push(estado.pendente);const ev=estado.pendente;estado.pendente=null;renderEventos();
  bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
 }
+function mostrarVagasChat(){
+ let d=new Date(),opcoes=[];
+ while(opcoes.length<6){d.setDate(d.getDate()+1);let iso=d.toISOString().slice(0,10);
+  if(diaCheio(iso))continue;
+  for(let h of ['11:00','14:30','16:00']){if(livre(iso,h)&&opcoes.length<6)opcoes.push([iso,h])}}
+ const wrap=document.createElement('div');wrap.className='msg bot';
+ wrap.innerHTML='<b>'+estado.tutor.split(' ')[0]+', vagas para '+estado.animal+':</b><br>'+opcoes.map(o=>'<button class="slot" style="margin:5px 3px" onclick="escolherSlot(\''+o[0]+'\',\''+o[1]+'\')">'+dataPt(o[0])+' · '+o[1]+'</button>').join('');
+ $('chat').appendChild(wrap);$('chat').scrollTop=1e9;
+}
+function escolherSlot(data,hora){estado.data=data;estado.hora=hora;$('data').value=data;$('hora').value=hora;add(dataPt(data)+' às '+hora,'me');pedirConfirmacao()}
 function renderEventos(){
  $('eventos').innerHTML=estado.eventos.length?estado.eventos.map((e,i)=>'<div class="event"><b>'+e.animal+'</b> · '+e.servico+'<br>'+dataPt(e.data)+' às '+e.hora+'<br><b>Motivo cliente:</b> '+(e.motivo||'Não indicado')+'<br>Estado: '+e.estado+'</div>').join(''):'<p class="small">Ainda nenhum evento criado.</p>';
 }
@@ -114,7 +124,7 @@ function responder(t){
  if(estado.passo==='nome-tutor'){estado.tutor=t;estado.passo='nome-animal';bot('Obrigada, '+t.split(' ')[0]+'. E qual é o nome do seu animal?');return}
  if(estado.passo==='nome-animal'){estado.animal=t;estado.passo='queixa';bot('Obrigada, '+estado.tutor.split(' ')[0]+'. O que se passa com '+estado.animal+'? Conte-me a queixa, por favor.');return}
  if(estado.passo==='queixa'){estado.motivo=t;estado.passo='quer-agendar';bot('Obrigada por me explicar, '+estado.tutor.split(' ')[0]+'. Quer que eu agende uma consulta para '+estado.animal+'?');return}
- if(estado.passo==='quer-agendar'){if(n.startsWith('s')||n.includes('quero')||n.includes('agende')){estado.passo='';bot('Perfeito, '+estado.tutor.split(' ')[0]+'. Vou verificar a agenda disponível para '+estado.animal+'. Escolha serviço, data e hora no painel e eu confirmo consigo antes de gravar.');}else{estado.passo='';bot('Está bem, '+estado.tutor.split(' ')[0]+'. Fica registado o relato de '+estado.animal+'. Se mudar de ideias, eu agendo consigo.');}return}
+ if(estado.passo==='quer-agendar'){if(n.startsWith('s')||n.includes('quero')||n.includes('agende')){estado.passo='';bot('Perfeito, '+estado.tutor.split(' ')[0]+'. Vou verificar a agenda disponível para '+estado.animal+'.');setTimeout(mostrarVagasChat,900);}else{estado.passo='';bot('Está bem, '+estado.tutor.split(' ')[0]+'. Fica registado o relato de '+estado.animal+'. Se mudar de ideias, eu agendo consigo.');}return}
  bot('Olá, seja bem-vindo. Posso ajudar com marcação, alteração, cancelamento ou informações de horários e serviços. O que precisa?');
 }
 // data inicial: próxima segunda
