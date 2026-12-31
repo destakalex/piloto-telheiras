@@ -50,10 +50,12 @@ label{font-size:13px;font-weight:800}
 <button class="slot" onclick="propor()">Verificar vaga</button>
 <div id="vagas"></div></div>
 <div class="panel"><h2>Agenda do dono da clínica</h2><p class="small">O dono vê marcação, animal, serviço e motivo dado pelo cliente.</p><div id="eventos"><p class="small">Ainda nenhum evento criado.</p></div></div>
-<div class="panel"><h2>Modo produção</h2><p class="small">Desligado. WhatsApp real, agenda real e gravação de eventos só com autorização expressa da cliente.</p></div>
+<div class="panel"><h2>Agenda Google teste ligada</h2><p class="small">Marcações confirmadas gravam na agenda Google de teste e bloqueiam o horário para todos. WhatsApp/agenda real da clínica só com autorização expressa dela.</p></div>
 </aside></div>
 <script>
 const $=id=>document.getElementById(id);
+const BACKEND='https://script.google.com/macros/s/AKfycbylL8f39LJRuF9LtZvFhn4FCWrYZU32dZYIDDI6AaNuay_-2-14UR_7L6nD-f_GHbRW/exec';
+async function backend(payload){const r=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return await r.json()}
 let estado={passo:'inicio',tutor:'',animal:'',especie:'',motivo:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
 const ocupadosDemo={};
 const FERIADOS=new Set(['2027-01-01','2027-03-26','2027-04-25','2027-05-01','2027-06-03','2027-06-10','2027-08-15','2027-10-05','2027-11-01','2027-12-01','2027-12-08','2027-12-25']);
@@ -86,9 +88,13 @@ function pedirConfirmacao(){
  estado.pendente={tutor:estado.tutor,animal:estado.animal,motivo:estado.motivo||'Não indicado',servico:estado.servico||$('servico').value,data:estado.data,hora:estado.hora,estado:'confirmado'};
  bot(estado.tutor.split(' ')[0]+', posso confirmar assim, está tudo certinho?\n'+estado.pendente.servico+' para '+estado.pendente.animal+'\n'+dataPt(estado.data)+' às '+estado.hora+'\nMotivo: '+estado.pendente.motivo+'\nResponda CONFIRMAR, ALTERAR ou CANCELAR.');
 }
-function guardarEvento(){
+async function guardarEvento(){
  if(!estado.pendente)return;
- if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado. Vou propor alternativas.');propor();return}
+ bot('Um momento, '+estado.tutor.split(' ')[0]+', estou a confirmar na agenda…');
+ try{const res=await backend({action:'book',confirmado:true,tutor:estado.pendente.tutor,animal:estado.pendente.animal,servico:estado.pendente.servico,motivo:estado.pendente.motivo,data:estado.pendente.data,hora:estado.pendente.hora});
+ if(!res.ok){bot('Peço desculpa, esse horário já ficou ocupado na agenda. Vou mostrar outras vagas.');estado.pendente=null;setTimeout(mostrarVagasChat,800);return}
+ }catch(e){bot('Não consegui ligar à agenda agora. Não gravei nada; tente outra vez.');return}
+ if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado.');return}
  estado.eventos.push(estado.pendente);try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}const ev=estado.pendente;estado.pendente=null;renderEventos();
  bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
 }
