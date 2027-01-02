@@ -7,11 +7,11 @@
 .layout{display:grid;grid-template-columns:minmax(320px,520px) 1fr;gap:16px;max-width:1180px;margin:auto;padding:16px}
 @media(max-width:820px){.layout{grid-template-columns:1fr}}
 .phone{background:#ece5dd;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #0003;display:flex;flex-direction:column;height:min(760px,calc(100vh - 150px));min-height:560px;position:sticky;top:12px}
-.head{background:#075e54;color:#fff;padding:14px 16px}.head small{display:block;opacity:.85}
-#chat{flex:1;padding:16px;overflow:auto;background-image:radial-gradient(#00000010 1px,transparent 1px);background-size:18px 18px}
-.msg{max-width:84%;padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 2px #0002}
+.head{background:#075e54;color:#fff;padding:18px 20px;border-radius:0 0 18px 18px}.head b{font-size:24px}.head small{display:block;opacity:.9;font-size:17px;margin-top:4px}
+#chat{flex:1;padding:22px 18px;overflow:auto;background:#f4f1ea}
+.msg{max-width:88%;padding:16px 18px;border-radius:18px;margin:10px 0;line-height:1.45;white-space:pre-wrap;box-shadow:0 1px 3px #0002;font-size:17px}.welcome{max-width:96%;font-size:20px;line-height:1.5}.welcome .saud{font-size:26px}.welcome small{display:block;font-size:16px;margin-top:14px;color:#35564a}
 .me{background:#dcf8c6;margin-left:auto}.bot{background:#fff}.sys{background:#fff3cd;margin:auto;text-align:center;font-size:13px;font-weight:700}
-.quick{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#f0f0f0}.quick button,.slot{border:1px solid #25d366;background:#fff;color:#075e54;border-radius:99px;padding:8px 12px;font-weight:700;cursor:pointer}
+.quick{display:flex;flex-direction:column;gap:8px;padding:14px;background:#fff}.quick button{border:2px solid #35b779;background:#fff;color:#075e54;border-radius:99px;padding:10px 18px;font-weight:800;cursor:pointer;text-align:left;font-size:18px}.quick button small{display:block;font-size:13px;font-weight:500;color:#5a7267}.slot{border:1px solid #25d366;background:#fff;color:#075e54;border-radius:99px;padding:8px 12px;font-weight:700;cursor:pointer}
 .send{display:flex;gap:8px;padding:12px;background:#f0f0f0;border-top:2px solid #25d366;position:sticky;bottom:0;z-index:5}.send input{flex:1;min-width:0;border:0;border-radius:99px;padding:13px 16px;font:inherit}
 .send button{background:#25d366;color:#fff;border:0;border-radius:99px;padding:0 14px;white-space:nowrap;font-weight:900;cursor:pointer}
 .panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0002;margin-bottom:16px}
@@ -24,16 +24,16 @@ label{font-size:13px;font-weight:800}
 <div class="sim">SIMULAÇÃO — nenhuma mensagem real foi enviada.</div>
 <div class="layout">
 <section class="phone">
-<div class="head"><b>Receção da Clínica</b><small>online · demonstração</small></div>
+<div class="head"><b>Receção da Clínica</b><small>online</small></div>
 <div id="chat"></div>
 <div class="quick">
-<button onclick="quick('Olá, queria fazer uma marcação')">Nova marcação</button>
-<button onclick="quick('Quero alterar a minha marcação')">Alterar</button>
-<button onclick="quick('Quero cancelar a minha marcação')">Cancelar</button>
-<button onclick="quick('É uma urgência, o meu animal não respira')">Urgência</button>
-<button onclick="quick('Quais são os horários e serviços?')">Horários/serviços</button>
+<button onclick="quick('Olá, queria fazer uma marcação')">Nova marcação<small>Agendar uma consulta</small></button>
+<button onclick="quick('Quero alterar a minha marcação')">Alterar marcação<small>Modificar data ou horário</small></button>
+<button onclick="quick('Quero cancelar a minha marcação')">Cancelar marcação<small>Cancelar uma consulta</small></button>
+<button onclick="quick('É uma urgência')">Urgência<small>Atendimento prioritário</small></button>
+<button onclick="quick('Quais são os horários e serviços?')">Horários e serviços<small>Consultar informações</small></button>
 </div>
-<div class="send"><input id="texto" placeholder="Escreva aqui e toque Enviar mensagem…" onkeydown="if(event.key==='Enter')enviar()"><button onclick="enviar()" aria-label="Enviar mensagem escrita">Enviar mensagem</button></div>
+<div class="send"><input id="texto" placeholder="Escreva aqui" onkeydown="if(event.key==='Enter')enviar()"><button onclick="enviar()" aria-label="Enviar mensagem escrita">Enviar</button></div>
 </section>
 <aside>
 <div class="panel"><h2>Agenda demonstração</h2>
@@ -138,5 +138,6 @@ function responder(t){
 // data inicial: próxima segunda
 (function(){let d=new Date();do{d.setDate(d.getDate()+1)}while([0,6,2].includes(d.getDay()));$('data').value=d.toISOString().slice(0,10)})();
 add('SIMULAÇÃO — nenhuma mensagem real foi enviada.','sys');
-bot('Olá, seja muito bem-vindo à Clínica Veterinária de Telheiras. Eu sou da receção e estou aqui para ajudar. Em que posso ajudar?');
+function saudacao(){const hora=new Date().getHours();return hora<12?'Bom dia':hora<19?'Boa tarde':'Boa noite'}
+(function(){const d=document.createElement('div');d.className='msg bot welcome';d.innerHTML='<span class=saud>'+saudacao()+'</span><br>Bem-vindo(a) à Clínica Veterinária de Telheiras.<small>Para melhor o ajudar, escolha abaixo a opção que mais se aproxima do que precisa.</small>';$('chat').appendChild(d)})();
 </script></body></html>
