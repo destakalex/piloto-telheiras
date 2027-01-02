@@ -36,7 +36,7 @@ aside{padding:12px}
 }
 </style></head><body>
 <div class="top"><b>Clínica Veterinária de Telheiras</b><br>Simulador de marcações estilo WhatsApp</div>
-<div class="sim">SIMULAÇÃO — nenhuma mensagem real foi enviada.</div>
+<div class="sim">PROJETO PILOTO — nenhuma mensagem real foi enviada.</div>
 <div class="layout">
 <section class="phone">
 <div class="head"><b>Receção da Clínica</b><small>online</small></div>
@@ -111,7 +111,7 @@ async function guardarEvento(){
  }catch(e){bot('Não consegui ligar à agenda agora. Não gravei nada; tente outra vez.');return}
  if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado.');return}
  estado.eventos.push(estado.pendente);try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}const ev=estado.pendente;estado.pendente=null;renderEventos();
- bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nSIMULAÇÃO — nenhuma mensagem real foi enviada.');
+ bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nPROJETO PILOTO — nenhuma mensagem real foi enviada.');
 }
 function mostrarVagasChat(){
  let d=new Date(),opcoes=[];
@@ -134,7 +134,7 @@ function responder(t){
  if(n==='confirmar'&&estado.pendente){guardarEvento();return}
  if((n==='cancelar'||n.includes('cancelar'))&&estado.eventos.length){
    const ev=estado.eventos[estado.eventos.length-1];
-   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}renderEventos();bot('Marcação simulada cancelada. SIMULAÇÃO — nada real foi alterado.');return}
+   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}renderEventos();bot('Marcação simulada cancelada. PROJETO PILOTO — nada real foi alterado.');return}
    estado.modo='confirmar-cancelar';bot('Quer cancelar a marcação de '+ev.animal+' '+dataPt(ev.data)+' às '+ev.hora+'? Responda CANCELAR para confirmar.');return;
  }
  if(n.includes('alterar')&&estado.eventos.length){bot('Posso alterar. Escolha nova data/hora no painel da agenda e carregue “Verificar vaga”. Só gravo depois da sua confirmação.');return}
@@ -152,7 +152,7 @@ function responder(t){
 }
 // data inicial: próxima segunda
 (function(){let d=new Date();do{d.setDate(d.getDate()+1)}while([0,6,2].includes(d.getDay()));$('data').value=d.toISOString().slice(0,10)})();
-add('SIMULAÇÃO — nenhuma mensagem real foi enviada.','sys');
+add('PROJETO PILOTO — nenhuma mensagem real foi enviada.','sys');
 function saudacao(){const hora=new Date().getHours();return hora<12?'Bom dia':hora<19?'Boa tarde':'Boa noite'}
 (function(){const d=document.createElement('div');d.className='msg bot welcome';d.innerHTML='<span class=saud>'+saudacao()+'</span><br>Bem-vindo(a) à Clínica Veterinária de Telheiras.<small>Para melhor o ajudar, escolha abaixo a opção que mais se aproxima do que precisa.</small>';$('chat').appendChild(d)})();
 </script></body></html>
