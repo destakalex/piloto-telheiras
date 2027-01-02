@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador WhatsApp — Clínica Veterinária de Telheiras</title>
+<title>Projeto Piloto — Clínica Veterinária de Telheiras</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#d9e8df;color:#17352a}
 .top{background:#075e54;color:#fff;padding:14px 18px}.top b{font-size:18px}.sim{background:#fff3cd;color:#664d03;padding:10px 18px;font-weight:800;text-align:center}
@@ -35,7 +35,7 @@ label{font-size:13px;font-weight:800}
 aside{padding:12px}
 }
 </style></head><body>
-<div class="top"><b>Clínica Veterinária de Telheiras</b><br>Simulador de marcações estilo WhatsApp</div>
+<div class="top"><b>Clínica Veterinária de Telheiras</b><br>Projeto Piloto de marcações estilo WhatsApp</div>
 <div class="sim">PROJETO PILOTO — nenhuma mensagem real foi enviada.</div>
 <div class="layout">
 <section class="phone">
@@ -74,7 +74,7 @@ async function backend(payload){const r=await fetch(BACKEND,{method:'POST',heade
 let estado={passo:'inicio',tutor:'',animal:'',especie:'',motivo:'',servico:'',data:'',hora:'',pendente:null,eventos:[],modo:''};
 const ocupadosDemo={};
 const FERIADOS=new Set(['2027-01-01','2027-03-26','2027-04-25','2027-05-01','2027-06-03','2027-06-10','2027-08-15','2027-10-05','2027-11-01','2027-12-01','2027-12-08','2027-12-25']);
-try{estado.eventos=JSON.parse(localStorage.getItem('telheiras-eventos')||'[]')}catch(e){} // chave data -> horas ocupadas por eventos simulados
+try{estado.eventos=JSON.parse(localStorage.getItem('telheiras-eventos')||'[]')}catch(e){} // chave data -> horas ocupadas por eventos do projeto piloto
 function add(texto,quem='bot'){const d=document.createElement('div');d.className='msg '+quem;d.textContent=texto;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
 function bot(texto){const t=add('a escrever…','bot typing');setTimeout(()=>{t.className='msg bot';t.textContent=texto;$('chat').scrollTop=1e9},650)}
 function quick(t){$('texto').value=t;enviar()}
@@ -111,7 +111,7 @@ async function guardarEvento(){
  }catch(e){bot('Não consegui ligar à agenda agora. Não gravei nada; tente outra vez.');return}
  if(estado.eventos.some(e=>e.data===estado.pendente.data&&e.hora===estado.pendente.hora&&e.estado==='confirmado')){bot('Esse horário acabou de ficar ocupado.');return}
  estado.eventos.push(estado.pendente);try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}const ev=estado.pendente;estado.pendente=null;renderEventos();
- bot('✅ Está confirmado, obrigada pela confiança. Marcação simulada para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nPROJETO PILOTO — nenhuma mensagem real foi enviada.');
+ bot('✅ Está confirmado, obrigada pela confiança. Marcação do projeto piloto para '+ev.animal+', '+dataPt(ev.data)+' às '+ev.hora+'. Lembrete na véspera: responda SIM ou ALTERAR.\nPROJETO PILOTO — nenhuma mensagem real foi enviada.');
 }
 function mostrarVagasChat(){
  let d=new Date(),opcoes=[];
@@ -128,13 +128,13 @@ function renderEventos(){
 }
 function responder(t){
  const n=norm(t);
- if(/(nao respira|sangramento|convulsao|desmai|envenen|atropel)/.test(n)){bot('🚨 '+(estado.tutor?estado.tutor.split(' ')[0]+', ':'')+'isto pode ser emergência. Ligue já para a clínica: 962 952 001 (24h, contacto prévio). Não espere pelo simulador nem por WhatsApp.');return}
+ if(/(nao respira|sangramento|convulsao|desmai|envenen|atropel)/.test(n)){bot('🚨 '+(estado.tutor?estado.tutor.split(' ')[0]+', ':'')+'isto pode ser emergência. Ligue já para a clínica: 962 952 001 (24h, contacto prévio). Não espere pelo projeto piloto nem por WhatsApp.');return}
  if(n.includes('urgente')||n.includes('urgencia')){estado.passo='relato-urgente';bot('Compreendo a sua preocupação'+(estado.tutor?', '+estado.tutor.split(' ')[0]:'')+'. Deixe-me, por favor, uma mensagem com o relato do que se passa com '+(estado.animal||'o seu animal')+'. Eu encaminho já para a equipa e volto com resposta a tentar uma vaga de urgência.');return}
  if(estado.passo==='relato-urgente'){estado.motivo=t;estado.passo='';bot('Obrigada pelo relato. Já está a ser encaminhado para a equipa. Volto já com resposta a tentar uma agenda de urgência para '+(estado.animal||'o seu animal')+'. Se piorar, ligue 962 952 001.');return}
  if(n==='confirmar'&&estado.pendente){guardarEvento();return}
  if((n==='cancelar'||n.includes('cancelar'))&&estado.eventos.length){
    const ev=estado.eventos[estado.eventos.length-1];
-   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}renderEventos();bot('Marcação simulada cancelada. PROJETO PILOTO — nada real foi alterado.');return}
+   if(estado.modo==='confirmar-cancelar'){ev.estado='cancelado';estado.modo='';try{localStorage.setItem('telheiras-eventos',JSON.stringify(estado.eventos))}catch(e){}renderEventos();bot('Marcação do projeto piloto cancelada. PROJETO PILOTO — nada real foi alterado.');return}
    estado.modo='confirmar-cancelar';bot('Quer cancelar a marcação de '+ev.animal+' '+dataPt(ev.data)+' às '+ev.hora+'? Responda CANCELAR para confirmar.');return;
  }
  if(n.includes('alterar')&&estado.eventos.length){bot('Posso alterar. Escolha nova data/hora no painel da agenda e carregue “Verificar vaga”. Só gravo depois da sua confirmação.');return}
